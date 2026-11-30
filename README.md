@@ -35,7 +35,7 @@ Application de prière catholique **gratuite, sans publicité, sans compte et sa
 
 - **Carnet** : intentions, grâces reçues, « Ce qu'il m'a dit », neuvaines et retraites achevées. Médailles, série de jours avec un jour de grâce par semaine ; les points peuvent être masqués.
 - **Rappels** (notifications locales, avec « Prier maintenant » ou « Dans 1 heure »), **sauvegarde et restauration** par fichier, **partage** d'une neuvaine ou d'une parole, en image.
-- **Confort** : taille du texte réglable, trois musiques de fond, lecture à voix haute, vibrations pour prier les yeux fermés, aide à la dictée, verrou du carnet par empreinte.
+- **Confort** : taille du texte réglable, trois musiques de fond, prières à écouter avec de vraies voix (enregistrées par toi ou fournies avec l'app, jamais de voix artificielle), profil « lire, écouter, écrire », vibrations pour prier les yeux fermés, aide à la dictée, verrou du carnet par empreinte.
 - **Sur Android** : trois widgets (saint et parole du jour, « Mon chapelet », « Mon saint patron ») et des raccourcis sur l'icône.
 
 ## Images saintes

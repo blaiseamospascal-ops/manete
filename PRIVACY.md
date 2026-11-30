@@ -21,9 +21,9 @@ Ce que tu coches pendant la préparation à la confession n'est **jamais enregis
 ## Fonctions du téléphone
 
 - **Vibrations** : aucune autorisation sensible, aucune donnée.
-- **Lecture à voix haute** : le texte est lu par la synthèse vocale installée sur ton téléphone. L'app n'envoie rien elle-même ; le fonctionnement de cette voix dépend des réglages de ton téléphone.
+- **Prières à écouter** : seulement des enregistrements, ceux fournis avec l'app ou ceux que tu fais toi-même. Tes enregistrements restent sur ton téléphone. Aucune voix artificielle, aucun service de synthèse vocale.
 - **Verrou du carnet** : la vérification de l'empreinte ou du visage est faite par Android. L'app reçoit seulement « oui » ou « non » et n'a jamais accès à tes données biométriques.
-- **Micro** : utilisé seulement quand tu touches « Enregistrer » pour donner ta voix au petit bonhomme. Les enregistrements restent sur ton téléphone et ne sont envoyés nulle part. Tu peux les supprimer à tout moment.
+- **Micro** : utilisé seulement quand tu touches « Enregistrer » pour donner ta voix au petit bonhomme ou enregistrer une prière. Les enregistrements restent sur ton téléphone et ne sont envoyés nulle part. Tu peux les supprimer à tout moment.
 - **Sauvegarde automatique d'Android** : désactivée. Tes données ne sont pas copiées vers ton compte Google.
 
 ## Sauvegarde

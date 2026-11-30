@@ -1,8 +1,10 @@
 # Enregistrer les voix des prières
 
-Dans chaque prière, le bouton **▶ Écouter** lit le texte avec la voix de synthèse du téléphone. Si une vraie voix est enregistrée pour une prière, l'app la joue à la place, et garde la synthèse pour le reste (titres, méditations).
+L'app n'utilise **aucune voix artificielle**. Le bouton **▶ Écouter** n'apparaît dans une prière que si elle a été enregistrée : soit par l'utilisateur lui-même (Réglages › Affichage › « Enregistrer ma voix », l'enregistrement reste sur son téléphone), soit par toi, avec les fichiers décrits ci-dessous et fournis avec l'app.
 
-On peut mettre **plusieurs voix** (un homme, une femme, un enfant…). Dès qu'une voix existe, un choix « Voix des prières » apparaît dans Réglages › Sons, avec aussi « Voix du téléphone ».
+Si plusieurs voix existent, l'utilisateur choisit sa « voix préférée » ; pour une prière qu'elle n'a pas enregistrée, l'app prend une autre voix disponible.
+
+On peut mettre **plusieurs voix** (un homme, une femme, un enfant…).
 
 ## 1. Où mettre les fichiers
 
