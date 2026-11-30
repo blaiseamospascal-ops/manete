@@ -1,5 +1,5 @@
 // Fonctionnement hors ligne : l'app est gardée en cache sur le téléphone.
-const CACHE = "manete-20261128190125";
+const CACHE = "manete-20261130210025";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"];
 // Sons et crédits des images : mis en cache quand c'est possible, sans bloquer l'installation.
 const EXTRAS = ["sounds/cloche.mp3", "sounds/gong.mp3", "sounds/orgue.mp3", "sounds/musique.mp3", "sounds/voix.json", "sounds/prieres/voix.json", "images/credits.json"];
