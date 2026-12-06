@@ -1,6 +1,6 @@
 # Enregistrer les voix des prières
 
-L'app n'utilise **aucune voix artificielle**. Le bouton **▶ Écouter** n'apparaît dans une prière que si elle a été enregistrée : soit par l'utilisateur lui-même (Réglages › Affichage › « Enregistrer ma voix », l'enregistrement reste sur son téléphone), soit par toi, avec les fichiers décrits ci-dessous et fournis avec l'app.
+L'app n'utilise **aucune voix artificielle**. Le bouton **▶ Écouter** n'apparaît dans une prière que si elle a été enregistrée : soit par l'utilisateur lui-même (Réglages › Sons et musique › « Enregistrer ma voix », l'enregistrement reste sur son téléphone), soit par toi, avec les fichiers décrits ci-dessous et fournis avec l'app.
 
 Si plusieurs voix existent, l'utilisateur choisit sa « voix préférée » ; pour une prière qu'elle n'a pas enregistrée, l'app prend une autre voix disponible.
 
@@ -104,7 +104,7 @@ Ensuite : `npm.cmd run sync`, puis reconstruire l'APK. Pour le site, `node scrip
 ### `fatima.mp3` · Prière de Fatima
 *Utilisé : après chaque dizaine.*
 
->Ô mon Jésus, pardonnez-nous nos péchés, préservez-nous du feu de l'enfer, et conduisez au ciel toutes les âmes, surtout celles qui ont le plus besoin de votre miséricorde.
+>Ô mon Jésus, pardonne-nous nos péchés, préserve-nous du feu de l'enfer, et conduis au ciel toutes les âmes, surtout celles qui ont le plus besoin de ta miséricorde.
 
 ### `salve.mp3` · Salve Regina
 *Utilisé : fin du chapelet, complies hors temps pascal.*
@@ -130,26 +130,28 @@ Ensuite : `npm.cmd run sync`, puis reconstruire l'APK. Pour le site, `node scrip
 ### `ps4.mp3` · Psaume 4
 *Utilisé : complies.*
 
->Quand je crie, réponds-moi, Dieu de ma justice !  
->Quand je suis dans la détresse, sauve-moi !  
->Aie pitié de moi, écoute ma prière !  
->Tremblez, et ne péchez point ;  
->parlez en vos cœurs sur votre couche, puis taisez-vous.  
->Plusieurs disent : Qui nous fera voir le bonheur ?  
+>Quand je t'invoque, réponds-moi, Dieu de ma justice,  
+>toi qui, dans ma détresse, me mets au large.  
+>Aie pitié de moi et entends ma prière !  
+>Sachez que le Seigneur s'est choisi un homme pieux ;  
+>le Seigneur entend quand je l'invoque.  
+>Tremblez, et ne péchez plus !  
+>Parlez-vous à vous-mêmes sur votre couche, et cessez !  
+>Beaucoup disent : « Qui nous fera voir le bonheur ? »  
 >Fais lever sur nous la lumière de ta face, Seigneur !  
->Tu mets dans mon cœur plus de joie  
->qu'ils n'en ont quand abondent leur froment et leur moût.  
->Je me couche et je m'endors en paix,  
->car toi seul, Seigneur, tu me donnes la sécurité dans ma demeure. (Ps 4, extraits)
+>Tu as mis dans mon cœur plus de joie  
+>qu'ils n'en ont au temps où abondent leur froment et leur vin nouveau.  
+>En paix je me coucherai et je m'endormirai aussitôt ;  
+>car toi, Seigneur, toi seul, tu me fais habiter dans la sécurité. (Ps 4, extraits)
 
 ### `ps134.mp3` · Psaume 134
 *Utilisé : complies.*
 
->Voici, bénissez le Seigneur, vous tous, serviteurs du Seigneur,  
->qui vous tenez dans la maison du Seigneur pendant les nuits !  
->Élevez vos mains vers le sanctuaire, et bénissez le Seigneur !  
+>Voici donc, bénissez le Seigneur, vous tous, serviteurs du Seigneur,  
+>qui êtes de service dans la maison du Seigneur pendant les nuits !  
+>Levez les mains vers le sanctuaire, et bénissez le Seigneur.  
 >Que le Seigneur te bénisse de Sion,  
->lui qui a fait les cieux et la terre ! (Ps 134)
+>lui qui a fait les cieux et la terre ! (Ps 133 (134))
 
 ### `nunc.mp3` · Cantique de Syméon
 *Utilisé : complies.*
@@ -185,7 +187,7 @@ Ensuite : `npm.cmd run sync`, puis reconstruire l'APK. Pour le site, `node scrip
 
 >Entre tes mains je remets mon esprit ;  
 >tu me délivreras, Seigneur, Dieu de vérité !  
->(Ps 31,6)
+>(Ps 30 (31), 6)
 
 ### `complies-benediction.mp3` · Bénédiction
 *Utilisé : complies, étape 6.*
