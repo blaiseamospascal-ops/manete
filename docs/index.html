@@ -713,7 +713,7 @@ details.autres p{margin:4px 0 2px;font-size:.92rem;color:var(--parchment)}
         <div class="row between" style="align-items:baseline"><h2>Comment ça marche</h2><button class="small-link" type="button" id="welcomeAgain">Revoir la présentation</button></div>
         <ul class="help">
           <li><b>Prier</b> : choisis une durée et laisse-toi guider. Tu peux revenir en arrière ou arrêter à tout moment : le temps prié est compté.</li>
-          <li><b>Silence</b> : l'écran s'assombrit. Touche-le pour revoir le temps restant. Une cloche sonne à la fin.</li>
+          <li><b>Silence</b> : l'écran s'assombrit. Touche-le pour revoir le temps restant. Une cloche sonne à la fin, sauf si tu choisis « Aucun » dans Réglages › Sons et musique.</li>
           <li><b>Pause</b> : dans le chapelet et les autres prières, « ✕ » propose de mettre en pause. Tu reprends plus tard depuis l'accueil, là où tu en étais.</li>
           <li><b>Pressé ?</b> Le bouton « 1 minute avec Jésus » propose une prière express.</li>
           <li><b>Tu ou vous</b> : l'app te tutoie. On dit « tu » à Dieu et à Jésus, comme dans le Notre Père ; « vous » à Marie et aux saints, selon la tradition. Les versets bibliques gardent la traduction Crampon, où Jésus vouvoie ses disciples.</li>
@@ -1130,7 +1130,7 @@ function chime(f,vol){
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+4);
  o.connect(g);g.connect(A.rev);g.connect(A.master);o.start(t);o.stop(t+4.2);
 }
-function bell(){
+function bell(){if(S.son==="aucun")return;
  audioInit();if(!A.ctx)return;A.ctx.resume();const k=S.son||"cloche",t0=Date.now();
  if(SND.buf[k]){playBuf(SND.buf[k],.95);return}
  sndLoad(k).then(b=>{if(b&&Date.now()-t0<1500)playBuf(b,.95);else synthBell()})}
@@ -3284,8 +3284,8 @@ function renderSettings(){
  $("#saintPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.saint=S.saint===b.dataset.s?null:b.dataset.s;save();renderSettings();syncReminders();renderToday()});
  const ms=getSaint();$("#saintInfo").innerHTML=ms?`<b style="font-family:var(--f-display);font-weight:500;color:var(--gold)">${esc(ms.n)}</b>${ms.f?` · fête le ${feastInfo(ms.f).label}`:""}<br><span style="color:var(--mute)">${ms.bio}</span>`:"Aucun saint choisi pour l'instant.";
  $("#hidePts").setAttribute("aria-checked",!!S.hidePoints);$("#buddySw").setAttribute("aria-checked",S.buddy!==false);$("#dictSw").setAttribute("aria-checked",S.dictate!==false);renderArtCredits();renderMySaintArt();renderLockRow();renderFetesList();$("#vibSw").setAttribute("aria-checked",S.vib!==false);
- $("#musPick").innerHTML=MUSIQUES.map(([k,n])=>`<button type="button" aria-pressed="${(S.musique||"douceur")===k}" data-mus="${k}">${n}</button>`).join("");
- $("#musPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.musique=b.dataset.mus;save();renderSettings();musicStop();A.on=false;setTimeout(()=>{musicStart();clearTimeout(MUS.preview);MUS.preview=setTimeout(()=>{if($("#session").hidden)musicStop()},12000)},150)});
+ $("#musPick").innerHTML=`<button type="button" aria-pressed="${!S.music}" data-mus="">Aucune (silence)</button>`+MUSIQUES.map(([k,n])=>`<button type="button" aria-pressed="${!!S.music&&(S.musique||"douceur")===k}" data-mus="${k}">${n}</button>`).join("");
+ $("#musPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{musicStop();A.on=false;if(!b.dataset.mus){S.music=false;save();renderSettings();return}S.music=true;S.musique=b.dataset.mus;save();renderSettings();setTimeout(()=>{musicStart();clearTimeout(MUS.preview);MUS.preview=setTimeout(()=>{if($("#session").hidden)musicStop()},12000)},150)});
  $("#voixRow").hidden=!hasVoix();if(!REC.rec)renderVoix();$("#voixSw").setAttribute("aria-checked",S.buddyVoix!==false);
  $("#sonPick").innerHTML=SONS.map(([k,n])=>`<button type="button" aria-pressed="${(S.son||"cloche")===k}" data-son="${k}">${n}</button>`).join("");
  $("#sonPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.son=b.dataset.son;save();renderSettings();bell();setTimeout(()=>{if(!A.on&&A.ctx){const t=A.ctx.currentTime;A.master.gain.setValueAtTime(A.master.gain.value,t);A.master.gain.linearRampToValueAtTime(0,t+2)}},7000)});
@@ -3426,7 +3426,7 @@ $("#startBtn").onclick=startSession;
 $("#musicToggle").onclick=()=>{S.music=!S.music;save();renderHome()};
 $("#newVerse").onclick=showVerse;
 $("#gallery").onclick=()=>{gi=(gi+1)%(artOn()?Object.keys(ART).length:GALLERY.length);renderGallery()};
-$("#sMusic").onclick=()=>{A.on?musicStop():musicStart();updMusicBtn()};
+$("#sMusic").onclick=()=>{if(A.on){musicStop();S.music=false}else{musicStart();S.music=true}save();updMusicBtn()};
 $("#quitBtn").onclick=()=>{
  const cur=SS||FL||NS;if(!cur||cur.finished||(NS&&NS.reread))return closeSession();
  const canPause=!!(FL&&PAUSABLE.includes(FL.kind));$("#quitPause").hidden=!canPause;
@@ -3668,7 +3668,7 @@ function initPhone(){ttsInit();const AP=plug("App");
   else if(A.on&&!MUS.synth){const a=MUS.els[MUS.cur];if(a&&a.paused)a.play().catch(()=>{})}})}
 
 /* ---------- Sonneries : cloche, gong ou orgue ---------- */
-const SONS=[["cloche","Cloche"],["gong","Gong"],["orgue","Orgue"],["guitare","Guitare"]];
+const SONS=[["aucun","Aucun (silence)"],["cloche","Cloche"],["gong","Gong"],["orgue","Orgue"],["guitare","Guitare"]];
 function sonGong(t,out){
  [[1,.3,9],[1.48,.14,7],[2.03,.16,6],[2.71,.08,4.5],[3.56,.05,3],[4.8,.03,2]].forEach(([m,v,d])=>{const o=A.ctx.createOscillator(),g=A.ctx.createGain();o.frequency.setValueAtTime(82*m*1.012,t);o.frequency.exponentialRampToValueAtTime(82*m,t+1.5);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.1)});
