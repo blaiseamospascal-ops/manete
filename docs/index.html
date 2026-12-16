@@ -9,7 +9,7 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Manete</title><title>Manete</title>
+<title>Manete</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 
 <style>
@@ -558,6 +558,18 @@ details.autres p{margin:4px 0 2px;font-size:.92rem;color:var(--parchment)}
       <div class="panel" id="intentList"></div>
       <h2>Ce qu'il m'a dit</h2>
       <div class="panel" id="wordList"></div>
+      <h2>Pour ma prochaine confession</h2>
+      <div class="panel" style="display:flex;flex-direction:column;gap:10px">
+        <p class="hint" style="margin:0">Note au fil des jours ce que tu veux confier au prêtre. Ces notes restent sur ce téléphone, ne sont jamais incluses dans les sauvegardes, et tu les effaces après ta confession.</p>
+        <details class="addlink" id="confBox"><summary class="ui" id="confSum">Ouvrir mes notes</summary>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+            <textarea id="confInput" aria-label="Note pour ma confession" placeholder="Seigneur, je te demande pardon pour…"></textarea>
+            <button class="btn block" id="confAdd" type="button">Noter pour ma confession</button>
+            <div id="confList"></div>
+            <div class="row wrap" style="gap:8px"><button class="btn ghost" id="confPrep" type="button" style="padding:9px 16px">Préparer ma confession</button><button class="btn ghost" id="confClear" type="button" style="padding:9px 16px">Tout effacer</button></div>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -741,7 +753,7 @@ details.autres p{margin:4px 0 2px;font-size:.92rem;color:var(--parchment)}
         <h2>À propos</h2>
         <p class="hint" id="aboutText"></p>
         <div class="row wrap" style="gap:8px" id="aboutLinks"></div>
-        <p class="hint" style="font-size:.85rem">Crédits : textes bibliques de la Bible Crampon 1923 (traduction catholique, domaine public), où « Yahweh » est rendu par « le Seigneur » ; prières traditionnelles du domaine public ; peintures du domaine public (Wikimedia Commons) ; musiques de Bach (Aria des Variations Goldberg, Prélude n° 1 du Clavier bien tempéré) jouées par Kimiko Ishizaka, enregistrements libres (CC0) des projets Open Goldberg Variations et Open Well-Tempered Clavier ; autres musiques et sons créés pour l'app (domaine public) ; polices Cinzel, EB Garamond et Jost (SIL Open Font License).</p>
+        <p class="hint" style="font-size:.85rem">Crédits : textes bibliques de la Bible Crampon 1923 (traduction catholique, domaine public), où « Yahweh » est rendu par « le Seigneur » ; prières traditionnelles du domaine public ; peintures du domaine public (Wikimedia Commons) ; musiques de Bach (Aria des Variations Goldberg, Prélude n° 1 du Clavier bien tempéré) jouées par Kimiko Ishizaka, enregistrements libres (CC0) des projets Open Goldberg Variations et Open Well-Tempered Clavier ; œuvres du domaine public (Veni Emmanuel, Adeste fideles, Ave Maris Stella de Jean Titelouze, Ave Maria de César Franck et de Charles Gounod, Gymnopédie n° 1 d'Erik Satie, Lágrima de Francisco Tárrega) jouées pour l'app d'après les partitions libres du projet Mutopia ; autres musiques composées pour l'app ; instruments (piano, harpe, guitare, orgue, chœur, cloches, violon, violoncelle) de la banque de sons FluidR3 GM de Frank Wen (licence MIT) ; vagues et bols chantants créés par synthèse ; tous ces enregistrements sont placés dans le domaine public (CC0) ; polices Cinzel, EB Garamond et Jost (SIL Open Font License).</p>
       </div>
     </div>
   </section>
@@ -1034,7 +1046,7 @@ function sndLoad(k){if(SND.buf[k])return Promise.resolve(SND.buf[k]);if(SND.load
 function playBuf(b,vol){const s=A.ctx.createBufferSource(),g=A.ctx.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(A.ctx.destination);s.start();return s}
 /* Musique de fond : fichier lu par le lecteur du téléphone (fluide, sans grésillement).
    Le fichier dure 198 s et se répète toutes les 64 s : deux lecteurs se relaient en fondu pour une boucle sans coupure. */
-const MUSIQUES=[["douceur","Piano doux","musique-douceur"],["harpe","Harpe","musique-harpe"],["respiration","Vagues (respiration lente)","musique-respiration"],["bols","Bols chantants","musique-bols"],["orgue","Orgue doux","musique-orgue"],["bach-aria","Bach · Aria (Goldberg)","musique-bach-aria",1],["bach-prelude","Bach · Prélude en do","musique-bach-prelude",1],["nappe","Nappe","musique"],["carillon","Carillon","musique-carillon"],["choeur","Chœur","musique-choeur"]];
+const MUSIQUES=[["douceur","Piano doux","musique-douceur"],["harpe","Harpe","musique-harpe"],["guitare","Guitare","musique-guitare"],["respiration","Vagues (respiration lente)","musique-respiration"],["bols","Bols chantants","musique-bols"],["orgue","Orgue doux","musique-orgue"],["bach-aria","Bach · Aria (Goldberg)","musique-bach-aria",1],["bach-prelude","Bach · Prélude en do","musique-bach-prelude",1],["veni-emmanuel","Veni Emmanuel · orgue (Avent)","musique-veni-emmanuel",1],["ave-maris","Ave Maris Stella · Titelouze, orgue","musique-ave-maris-stella",1],["gymnopedie","Satie · Gymnopédie n° 1 (piano)","musique-gymnopedie",1],["lagrima","Tárrega · Lágrima (guitare)","musique-lagrima",1],["franck","Franck · Ave Maria (violoncelle et orgue)","musique-franck-ave-maria",1],["gounod","Bach-Gounod · Ave Maria (violon et piano)","musique-gounod-ave-maria",1],["adeste","Adeste fideles · harpe et orgue (Noël)","musique-adeste",1],["nappe","Nappe","musique"],["carillon","Carillon","musique-carillon"],["choeur","Chœur","musique-choeur"]];
 const MUS={els:[],cur:0,timer:null,vol:.75,fades:[],key:null};
 function musFile(){return (MUSIQUES.find(m=>m[0]===S.musique)||MUSIQUES[0])[2]}
 function musEl(i){const f=musFile();if(MUS.key!==f){MUS.els.forEach(a=>{try{a.pause()}catch(e){}});MUS.els=[];MUS.cur=0;MUS.key=f;i=0}
@@ -1178,7 +1190,7 @@ function renderProgress(){
 
 /* ---------- Carnet ---------- */
 function renderJournal(){
- renderGraces();
+ renderGraces();renderConfNotes();
  const wl=$("#wordList"),W=(S.words||[]).slice().reverse();
  wl.innerHTML=W.length?W.map(w=>`<div class="intent"><p>${esc(w.text)}<span class="date">${new Date(w.at).toLocaleDateString("fr-BE",{day:"numeric",month:"long"})} · ${esc(w.src||"")}</span></p></div>`).join(""):'<p class="empty">Après un temps de silence ou l\'examen du soir, note ici un mot, une image ou une paix reçue.</p>';
  const el=$("#intentList");
@@ -1998,6 +2010,14 @@ function recordPrayer(mins,gains){
 function rewardHTML(r,o){
  const up=r.up&&!S.hidePoints;setTimeout(()=>buddySay(FL&&FL.def&&FL.def.kids?"enfants":"bravo"),2600);
  return `<p class="eyebrow">${o.eyebrow}</p><div class="icon">${o.icon}</div><h2>${up?`Nouveau degré : ${r.L.name}`:o.title}</h2>${o.text?`<p class="text">${o.text}</p>`:""}${up?`<p class="text"><em>${r.L.quote}</em></p>`:""}${r.grace?`<div class="newbadge">${BADGE_ICON.flame}<div><b class="ui" style="font-weight:500">Jour de grâce</b><br><span style="color:var(--mute);font-size:.95rem">Tu avais manqué un jour : ta série de ${S.streak} jours continue. Prochain jour de grâce lundi.</span></div></div>`:""}${S.hidePoints?"":`<div class="panel xp-list">${r.gains.map(g=>`<div><span>${g[0]}</span><b>+${g[1]}</b></div>`).join("")}<div class="xp-total"><span>Total</span><b>+${r.total} pts</b></div></div>`}${r.fresh.map(b=>`<div class="newbadge">${BADGE_ICON[b.i]}<div><b class="ui" style="font-weight:500">Médaille : ${b.n}</b><br><span style="color:var(--mute);font-size:.95rem">${b.d}</span></div></div>`).join("")}${buddy(o.pose||"joie",o.bmsg||rnd(ENCOURAGE))}`}
+/* Notes pour la confession : seulement sur ce téléphone, jamais dans les sauvegardes */
+function addConfNote(t){t=(t||"").trim();if(!t)return false;S.confNotes=S.confNotes||[];S.confNotes.push({text:t,at:Date.now()});save();return true}
+const confDate=at=>new Date(at).toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
+function renderConfNotes(){const el=$("#confList");if(!el)return;const L=S.confNotes||[];
+ $("#confSum").textContent=L.length?`Ouvrir mes notes (${L.length})`:"Ouvrir mes notes";
+ el.innerHTML=L.length?L.map(n=>`<div class="intent"><p>${esc(n.text)}<span class="date">${confDate(n.at)}</span></p><button class="grace" type="button" data-cd="${n.at}" aria-label="Effacer cette note">Effacer</button></div>`).join(""):'<p class="empty">Aucune note pour l\'instant. Tu peux aussi en ajouter pendant l\'examen du soir.</p>';
+ el.querySelectorAll("[data-cd]").forEach(b=>b.onclick=()=>{S.confNotes=(S.confNotes||[]).filter(n=>String(n.at)!==b.dataset.cd);save();renderConfNotes()});
+ const c=$("#confClear");c.hidden=!L.length;c.textContent="Tout effacer";c.dataset.sure=""}
 function addWord(text,src){text=(text||"").trim();if(!text)return;S.words=S.words||[];S.words.push({text,src,at:Date.now()})}
 
 /* ---------- Prières guidées (chapelet, Angélus, examen, famille) ---------- */
@@ -2046,9 +2066,9 @@ const FLOWS={
    {html:()=>`<p class="eyebrow">1 · Merci</p><div class="icon">${ICONS.soleil.svg()}</div><h2>Rendre grâce</h2><p class="text">Remercie pour un don de cette journée : une rencontre, un moment de beauté, une force reçue. Prends le temps de le savourer.</p>`},
    {html:()=>`<p class="eyebrow">2 · Lumière</p><div class="icon">${ICONS.colombe.svg()}</div><h2>Demander la lumière</h2><p class="text"><em>« Viens, Esprit Saint, éclaire-moi. »</em><br>Demande de voir ta journée avec le regard de Dieu, sans complaisance et sans dureté.</p>`},
    {html:()=>`<p class="eyebrow">3 · Relecture</p><div class="icon">${ICONS.ihs.svg()}</div><h2>Relire la journée</h2><p class="text">Repasse ta journée du matin au soir, comme un film. Où as-tu senti la paix, la joie, l'élan ? Où le trouble ou la tristesse ? Où Dieu était-il présent ?</p><div class="field" style="width:100%;text-align:left"><label for="fWord">Ce qu'il m'a dit aujourd'hui (facultatif)</label><input type="text" id="fWord" placeholder="Une parole, une image, une paix…"></div>`,onNext:()=>{const v=$("#fWord");if(v)FL.data.word=v.value}},
-   {html:()=>`<p class="eyebrow">4 · Pardon</p><div class="icon">${artOr("prodigue|gethsemani","croix")}</div><h2>Demander pardon</h2><p class="text">Demande pardon pour ce qui t'a éloigné de l'amour. Pardonne aussi, si tu le peux, à ceux qui t'ont blessé aujourd'hui.<br><br><em>« Jésus, pardonne-moi, et apprends-moi à pardonner. »</em></p>`},
+   {html:()=>`<p class="eyebrow">4 · Pardon</p><div class="icon">${artOr("prodigue|gethsemani","croix")}</div><h2>Demander pardon</h2><p class="text">Demande pardon pour ce qui t'a éloigné de l'amour. Pardonne aussi, si tu le peux, à ceux qui t'ont blessé aujourd'hui.<br><br><em>« Jésus, pardonne-moi, et apprends-moi à pardonner. »</em></p><div class="field" style="width:100%;text-align:left"><label for="fConf">À confier à ma prochaine confession (facultatif)</label><input type="text" id="fConf" placeholder="Quelques mots pour m'en souvenir"><small class="hint" style="margin:0">Gardé dans ton carnet, sur ce téléphone seulement.</small></div>`,onNext:()=>{const v=$("#fConf");if(v)FL.data.conf=v.value}},
    {html:()=>`<p class="eyebrow">5 · Demain</p><div class="icon">${ICONS.cierge.svg()}</div><h2>Regarder demain</h2><p class="text">Regarde demain avec confiance. Quelle petite résolution concrète veux-tu prendre ?</p><div class="field" style="width:100%;text-align:left"><label for="fRes">Ma résolution (facultatif)</label><input type="text" id="fRes" placeholder="Demain, je…"></div><p class="prayer" style="text-align:center">${esc(GLORIA)}</p>`,btn:"Amen · Terminer",onNext:()=>{const v=$("#fRes");if(v)FL.data.res=v.value}}
-  ],onFinish:()=>{addWord(FL.data.word,"Examen du soir");addWord(FL.data.res&&("Résolution : "+FL.data.res),"Examen du soir")}}),
+  ],onFinish:()=>{addConfNote(FL.data.conf);addWord(FL.data.word,"Examen du soir");addWord(FL.data.res&&("Résolution : "+FL.data.res),"Examen du soir")}}),
  famille:()=>{const v=rnd(KID_VERSES);return{eyebrow:"Prière en famille",bonus:["Prière en famille",15],count:"famille",icon:"coeur",title:"Que Dieu bénisse votre famille",text:"« Là où deux ou trois sont assemblés en mon nom, je suis au milieu d'eux. » (Mt 18,20)",kids:1,
   steps:[
    {html:()=>`<p class="eyebrow">On se rassemble</p><div class="icon">${artOr("famille|invite","cierge")}</div><h2>Jésus est avec nous</h2><p class="text">Allumez une bougie si vous pouvez. Faisons ensemble le signe de croix :<br><em>Au nom du Père, et du Fils, et du Saint-Esprit. Amen.</em></p>`},
@@ -3331,7 +3351,7 @@ function shareLib(key){const i=NOV_LIBRARY.find(x=>x.key===key);if(!i)return;con
 function shareVerse(v){shareVerseCard(v)}
 
 async function exportData(){
- const data=JSON.stringify({app:APP_ID,format:1,exportedAt:new Date().toISOString(),state:S});
+ const data=JSON.stringify({app:APP_ID,format:1,exportedAt:new Date().toISOString(),state:Object.assign({},S,{confNotes:undefined})});
  const name=`sauvegarde-priere-${dayKey()}.json`;
  if(nativeApp()&&plug("Filesystem")&&plug("Share")){
   try{const r=await plug("Filesystem").writeFile({path:name,data,directory:"CACHE",encoding:"utf8"});await plug("Share").share({title:"Ma sauvegarde",files:[r.uri],dialogTitle:"Enregistrer la sauvegarde"});return}catch(e){}}
@@ -3342,7 +3362,7 @@ function askRestore(text){
  try{const o=JSON.parse(text);const st=o&&o.state;if(!st||typeof st.xp!=="number"||typeof st.days!=="object")throw 0;
   pendingRestore=st;const when=o.exportedAt?new Date(o.exportedAt).toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"}):"date inconnue";
   el.hidden=false;el.innerHTML=`Sauvegarde du ${when} : ${(st.novenas||[]).length} neuvaine(s), ${(st.intentions||[]).length} intention(s), ${st.totalMin||0} min de prière.<br><b>Remplacer toutes les données actuelles de ce téléphone ?</b><div class="row" style="gap:8px;margin-top:8px"><button class="btn" type="button" id="rsYes" style="padding:7px 16px">Restaurer</button><button class="btn ghost" type="button" id="rsNo" style="padding:7px 16px">Annuler</button></div>`;
-  $("#rsYes").onclick=()=>{S=Object.assign(blank(),pendingRestore);save();pendingRestore=null;el.hidden=true;$("#restoreText").value="";renderAll();renderSettings();syncReminders();toast("Sauvegarde restaurée")};
+  $("#rsYes").onclick=()=>{const keepConf=S.confNotes||[];S=Object.assign(blank(),pendingRestore,{confNotes:keepConf});save();pendingRestore=null;el.hidden=true;$("#restoreText").value="";renderAll();renderSettings();syncReminders();toast("Sauvegarde restaurée")};
   $("#rsNo").onclick=()=>{pendingRestore=null;el.hidden=true}}
  catch(e){el.hidden=false;el.textContent="Ce texte n'est pas une sauvegarde valide de l'app. Vérifie que tu as copié tout le contenu, de la première à la dernière accolade."}}
 
@@ -3455,6 +3475,9 @@ $("#novEx").onclick=()=>{$("#novText").value=NOV_EXAMPLE;delete $("#novName").da
 $("#novTplCopy").onclick=()=>{const done=()=>toast("Modèle copié : remplis-le puis colle-le ici");try{navigator.clipboard.writeText(NOV_TEMPLATE).then(done).catch(()=>{$("#novText").value=NOV_TEMPLATE;checkNovText();toast("Modèle inséré dans le champ")})}catch(e){$("#novText").value=NOV_TEMPLATE;checkNovText();toast("Modèle inséré dans le champ")}};
 $("#quitNo").onclick=()=>$("#quitConfirm").hidden=true;
 $("#quitYes").onclick=()=>{$("#quitConfirm").hidden=true;if(SS&&!SS.finished)finishSession(true);else closeSession()};
+$("#confAdd").onclick=()=>{if(addConfNote($("#confInput").value)){$("#confInput").value="";renderConfNotes();toast("Noté pour ta confession")}else toast("Écris d'abord ta note")};
+$("#confPrep").onclick=()=>startFlow("confession");
+$("#confClear").onclick=()=>{const c=$("#confClear");if(!c.dataset.sure){c.dataset.sure="1";c.textContent="Confirmer : tout effacer";setTimeout(()=>{if(c.dataset.sure){c.dataset.sure="";c.textContent="Tout effacer"}},5000);return}S.confNotes=[];save();renderConfNotes();toast("Notes effacées")};
 $("#intentAdd").onclick=()=>{if(addIntention($("#intentInput").value)){$("#intentInput").value="";toast("Intention confiée à Jésus"+xpTxt(15));renderJournal();renderHeader()}};
 $("#resetBtn").onclick=()=>{$("#resetBtn").hidden=true;$("#resetConfirm").hidden=false};
 $("#resetNo").onclick=()=>{$("#resetBtn").hidden=false;$("#resetConfirm").hidden=true};
@@ -3488,18 +3511,22 @@ const EXAMEN_CONF=[
   "Ai-je été orgueilleux, jaloux, envieux de ce que les autres ont ?",
   "Ai-je cherché à paraître plutôt qu'à être vrai ?"]}
 ];
+function confNotesHTML(){const L=S.confNotes||[];if(!L.length)return "";
+ if(S.lockJournal&&bio()&&!LOCK.open)return `<button class="btn ghost" type="button" id="confUnlock" style="padding:8px 14px;margin-bottom:10px">Voir mes notes du carnet (${L.length})</button>`;
+ return `<p class="eyebrow" style="margin:0 0 4px">Noté au fil des jours</p><ul class="help" style="text-align:left;margin-top:0">${L.map(n=>`<li>${esc(n.text)} <small style="color:var(--mute)">(${confDate(n.at)})</small></li>`).join("")}</ul>`}
 function confChecked(){const c=FL&&FL.data.chk||{};return EXAMEN_CONF.flatMap((p,i)=>p.q.filter((_,j)=>c[i+"-"+j]))}
 FLOWS.confession=()=>({eyebrow:"Se confesser",bonus:["Examen de conscience",20],count:"confession",icon:"colombe",title:"Va en paix",text:"« Il y aura plus de joie dans le ciel pour un seul pécheur qui se repent. » (Lc 15,7)",pose:"joie",bmsg:"Le Père t'attend les bras ouverts.",
- onFinish(){FL.data={}},
+ onFinish(){if(FL.data.wipe){S.confNotes=[];save();toast("Tes notes de confession sont effacées")}FL.data={}},
  steps:[
   {html:()=>`<p class="eyebrow">1 · Se préparer</p><div class="icon">${artOr("prodigue","colombe")}</div><h2>Revenir vers le Père</h2>${refHTML("Lc 15,18")}<p class="text">« Je me lèverai et j'irai à mon père. » La confession n'est pas un tribunal : c'est une rencontre. Le Père court au-devant de son enfant.</p><p class="prayer">Esprit Saint, lumière de mon cœur,\nmontre-moi mes péchés comme Dieu les voit,\nsans les grossir ni les cacher,\net donne-moi la confiance d'un enfant\nqui revient vers son Père. Amen.</p><p class="hint">Ce que tu coches dans les pages suivantes n'est enregistré nulle part : tout s'efface à la fin.</p>`,btn:"Commencer l'examen"},
   ...EXAMEN_CONF.map((p,i)=>({html:()=>`<p class="eyebrow">${i+2} · Examen de conscience · ${i+1} / 3</p><h2>${p.t}</h2>${refHTML(p.ref)}<div class="examq-list" role="group" aria-label="${esc(p.t)}">${p.q.map((q,j)=>`<label class="examq"><input type="checkbox" data-q="${i}-${j}" ${(FL.data.chk||{})[i+"-"+j]?"checked":""}><span>${esc(q)}</span></label>`).join("")}</div><p class="hint">Coche ce que tu veux confier au prêtre. Inutile de tout scruter : va à l'essentiel.</p>`,
    onRender(){$("#stage").querySelectorAll("[data-q]").forEach(c=>c.onchange=()=>{FL.data.chk=FL.data.chk||{};FL.data.chk[c.dataset.q]=c.checked})},btn:i<2?"Continuer":"Voir mon résumé"})),
-  {html:()=>{const L=confChecked();return `<p class="eyebrow">5 · Ce que je veux confier</p><h2>Mon résumé</h2>${L.length?`<ul class="help" style="text-align:left">${L.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:`<p class="text">Tu n'as rien coché. Tu peux aussi confier simplement ce qui pèse sur ton cœur.</p>`}<div class="field" style="width:100%;text-align:left"><label for="confNote">Autre chose à dire (facultatif)</label><textarea id="confNote" placeholder="Quelques mots pour t'en souvenir">${esc(FL.data.note||"")}</textarea></div><p class="hint">Commence par ce qui te coûte le plus. Rien de cette page n'est gardé : note-le sur un papier si tu crains d'oublier.</p>`},
-   onRender(){const t=$("#confNote");if(t)t.oninput=()=>FL.data.note=t.value}},
+  {html:()=>{const L=confChecked();return `<p class="eyebrow">5 · Ce que je veux confier</p><h2>Mon résumé</h2>${L.length?`<ul class="help" style="text-align:left">${L.map(q=>`<li>${esc(q)}</li>`).join("")}</ul>`:`<p class="text">Tu n'as rien coché. Tu peux aussi confier simplement ce qui pèse sur ton cœur.</p>`}<div class="field" style="width:100%;text-align:left">${confNotesHTML()}<label for="confNote">Autre chose à dire (facultatif)</label><textarea id="confNote" placeholder="Quelques mots pour t'en souvenir">${esc(FL.data.note||"")}</textarea></div><p class="hint">Commence par ce qui te coûte le plus. Rien de cette page n'est gardé. Pour noter au fil des jours, utilise « Pour ma prochaine confession » dans ton carnet.</p>`},
+   onRender(){const t=$("#confNote");if(t)t.oninput=()=>FL.data.note=t.value;const u=$("#confUnlock");if(u)u.onclick=async()=>{if(await unlock("Voir mes notes de confession"))renderFlow()}}},
   {html:()=>`<p class="eyebrow">6 · Comment se passe la confession</p><h2>Devant le prêtre</h2><ol class="help" style="text-align:left"><li>Fais le signe de croix. Tu peux dire : « Bénissez-moi, mon Père, parce que j'ai péché », et depuis quand date ta dernière confession.</li><li>Le prêtre peut lire une courte parole de Dieu.</li><li>Dis tes péchés simplement, sans te justifier. Si tu ne sais pas comment dire, il t'aidera.</li><li>Il te donne un conseil et une pénitence : une prière ou un geste.</li><li>Il t'invite à dire ton regret : c'est l'acte de contrition (page suivante).</li><li>Il te donne l'absolution, au nom du Père, du Fils et du Saint-Esprit. Tu réponds : « Amen. »</li></ol><p class="hint">Le prêtre est tenu au secret absolu : rien de ce que tu dis ne sortira du confessionnal.</p>`},
   {html:()=>`<p class="eyebrow">7 · Acte de contrition</p><div class="icon">${artOr("prodigue|crucifix","croix")}</div><h2>Dire mon regret</h2><p class="prayer">${esc(CONTRITION)}</p><p class="eyebrow" style="margin-top:6px">Ou plus simplement</p><p class="prayer">${esc(CONTRITION_COURTE)}</p><p class="hint">Apprends-le par cœur, ou garde cet écran ouvert jusqu'au confessionnal.</p>`,btn:"Je suis prêt"},
-  {html:()=>`<p class="eyebrow">8 · Après la confession</p><div class="icon">${ICONS.soleil.svg()}</div><h2>Rendre grâce</h2>${refHTML("Ps 136,1")}<p class="verse" style="max-width:30ch">« Célébrez le Seigneur, car il est bon, car sa miséricorde est éternelle. »</p><p class="text">Fais ta pénitence sans tarder. Puis reste un instant en silence : tu es pardonné, tu peux repartir léger.</p>`,btn:"Amen · Terminer"}
+  {html:()=>`<p class="eyebrow">8 · Après la confession</p><div class="icon">${ICONS.soleil.svg()}</div><h2>Rendre grâce</h2>${refHTML("Ps 136,1")}<p class="verse" style="max-width:30ch">« Célébrez le Seigneur, car il est bon, car sa miséricorde est éternelle. »</p><p class="text">Fais ta pénitence sans tarder. Puis reste un instant en silence : tu es pardonné, tu peux repartir léger.</p>${(S.confNotes||[]).length?`<label class="examq" style="text-align:left"><input type="checkbox" id="confWipe" ${FL.data.wipe?"checked":""}><span>Je me suis confessé : effacer les notes de mon carnet</span></label>`:""}`,
+   onRender(){const c=$("#confWipe");if(c)c.onchange=()=>FL.data.wipe=c.checked},btn:"Amen · Terminer"}
  ]});
 Object.assign(FLOW_NAMES,{confession:"Se confesser"});
 
@@ -3641,7 +3668,7 @@ function initPhone(){ttsInit();const AP=plug("App");
   else if(A.on&&!MUS.synth){const a=MUS.els[MUS.cur];if(a&&a.paused)a.play().catch(()=>{})}})}
 
 /* ---------- Sonneries : cloche, gong ou orgue ---------- */
-const SONS=[["cloche","Cloche"],["gong","Gong"],["orgue","Orgue"]];
+const SONS=[["cloche","Cloche"],["gong","Gong"],["orgue","Orgue"],["guitare","Guitare"]];
 function sonGong(t,out){
  [[1,.3,9],[1.48,.14,7],[2.03,.16,6],[2.71,.08,4.5],[3.56,.05,3],[4.8,.03,2]].forEach(([m,v,d])=>{const o=A.ctx.createOscillator(),g=A.ctx.createGain();o.frequency.setValueAtTime(82*m*1.012,t);o.frequency.exponentialRampToValueAtTime(82*m,t+1.5);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(out);o.start(t);o.stop(t+d+.1)});

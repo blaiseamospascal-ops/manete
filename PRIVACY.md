@@ -10,6 +10,8 @@ Manete ne collecte, ne transmet et ne vend **aucune donnée**. L'app ne demande 
 
 Tes intentions, ton carnet, tes neuvaines, ta progression et tes réglages sont enregistrés **uniquement sur ton téléphone**, dans le stockage local de l'app. Personne d'autre n'y a accès, pas même les auteurs de l'app. Si tu désinstalles l'app, ces données sont effacées.
 
+Les **notes pour la confession** que tu peux écrire dans le carnet ne sont jamais incluses dans les sauvegardes exportées : elles ne quittent pas ton téléphone, et tu les effaces toi-même après ta confession.
+
 ## Tes images
 
 Les images que tu ajoutes (pour ton saint patron ou une neuvaine) sont réduites puis enregistrées **uniquement sur ton téléphone**, comme le reste de tes données. Elles ne sont envoyées nulle part.
