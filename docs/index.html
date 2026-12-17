@@ -1205,7 +1205,7 @@ function checkBadges(){const fresh=[];BADGES.forEach(b=>{if(!S.badges[b.id]&&b.o
 /* ---------- Session ---------- */
 const STEPS=["entree","parole","silence","dialogue","priere"];
 let SS=null,timerInt=null,wake=null;
-function startSession(dur,path){const D=typeof dur==="number"?dur:S.dur;
+function startSession(dur,path){ART_TURN++;const D=typeof dur==="number"?dur:S.dur;
  if(S.profil==="ecouter")TTS.on=true;
  SS={dur:D,path:!!path,step:0,start:Date.now(),verse:rnd(VERSES),act:"Adorer",prayer:"Notre Père",silenceDone:false,silSec:Math.round(silenceMin(D)*60),intention:"",xpBefore:S.xp,lvlBefore:levelOf(S.xp).i};
  $("#session").hidden=false;document.body.style.overflow="hidden";$("#quitConfirm").hidden=true;
@@ -2081,7 +2081,7 @@ const FLOWS={
   ]}}
 };
 let FL=null;
-function startFlow(kind,opts={}){
+function startFlow(kind,opts={}){ART_TURN++;
  FL={kind,i:0,start:Date.now(),data:{},set:opts.set||null};FL.def=FLOWS[kind]();if(S.profil==="ecouter")TTS.on=true;
  const ses=$("#session");ses.classList.toggle("kids",!!FL.def.kids);openOverlay();
  if(S.music&&kind!=="famille")musicStart();else audioInit();bell();updMusicBtn();
@@ -3001,14 +3001,18 @@ function renderEco(){const el=$("#ecoList");if(!el)return;
 /* ---------- Images saintes (peintures du domaine public) ---------- */
 /* Les fichiers viennent de Wikimedia Commons via `npm run images` (scripts/fetch-images.mjs).
    Sans ces fichiers, l'app garde ses dessins : rien ne change. */
-const ART_FOR_ICON={cierge:"lumiere",chirho:"pantocrator",coeur:"sacrecoeur|bethesda",ihs:"tete",croix:"gethsemani|crucifix",marie:"vierge|memling",lys:"joseph",ailes:"ange|michel"};
+/* Plusieurs tableaux par dessin : l'app en change à chaque prière, pour ne pas toujours voir le même visage. */
+const ART_FOR_ICON={cierge:"lumiere|latour",chirho:"pantocrator|transfiguration|resurrection",coeur:"sacrecoeur|bethesda|lumiere|invite",ihs:"tete|pantocrator|lumiere|sacrecoeur|emmaus|sermon|bethesda|temple|transfiguration|resurrection",croix:"gethsemani|crucifix|descente",marie:"vierge|memling|bellini|sixtine|magnificat|vladimir",lys:"joseph|famille",ailes:"ange|michel"};
+let ART_TURN=Math.floor(Math.random()*997);
+const artHash=t=>[...String(t)].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+function pickArt(list){const L=String(list||"").split("|").filter(id=>ART[id]);return L.length?L[(ART_TURN+artHash(list))%L.length]:null}
 let ART={};
 function artOn(){return S.art!==false&&Object.keys(ART).length>0}
 function artFigure(id){const a=ART[id];if(!a)return null;
  return `<figure class="art"><img src="${a.src}" alt="${esc(a.title)}, ${esc(a.artist)}" loading="lazy" decoding="async"><figcaption>${esc(a.title)} · ${esc(a.artist)}${a.date?`, ${esc(a.date)}`:""}</figcaption></figure>`}
 function artify(root){if(!root||!artOn())return;
  root.querySelectorAll(".icon").forEach(box=>{const svg=box.querySelector("svg");if(!svg)return;
-  const id=svg.hasAttribute("data-art")?firstArt(svg.getAttribute("data-art")):firstArt(ART_FOR_ICON[svg.getAttribute("data-k")]);const f=id&&artFigure(id);
+  const id=svg.hasAttribute("data-art")?pickArt(svg.getAttribute("data-art")):pickArt(ART_FOR_ICON[svg.getAttribute("data-k")]);const f=id&&artFigure(id);
   if(f){box.outerHTML=f}})}
 const artOr=(id,key)=>ICONS[key].svg().replace("<svg",`<svg data-art="${id}"`);
 Object.keys(ICONS).forEach(k=>{const f=ICONS[k].svg;ICONS[k].svg=()=>f().replace("<svg",`<svg data-k="${k}"`)});
@@ -3326,7 +3330,7 @@ function initNative(){const ln=LN();if(!ln)return;try{ln.addListener("localNotif
 
 /* ---------- Partage & sauvegarde ---------- */
 /* Passer APP_LIVE à true une fois la fiche Google Play en ligne : le lien est alors ajouté aux partages. */
-const APP_NAME="Manete",APP_ID="app.manete.priere",APP_LIVE=false,APP_URL=`https://play.google.com/store/apps/details?id=${APP_ID}`;
+const APP_NAME="Manete",APP_ID="app.manete.priere",APP_LIVE=true,APP_URL=`https://play.google.com/store/apps/details?id=${APP_ID}`;
 /* ---------- Auteur et contact : à modifier ici ---------- */
 const AUTEUR={nom:"Malo B.",email:"manete.app@gmail.com",depot:"",version:"1.0.0 (test)"};
 function renderAbout(){const t=$("#aboutText"),l=$("#aboutLinks");if(!t)return;
