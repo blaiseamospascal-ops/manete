@@ -656,6 +656,19 @@ details.autres p{margin:4px 0 2px;font-size:.92rem;color:var(--parchment)}
             <button class="btn" type="button" id="csSave" style="padding:9px 18px">Choisir ce saint patron</button>
           </div>
         </details>
+        <span class="eyebrow" style="margin-top:8px">Deuxième saint patron (facultatif)</span>
+        <p class="hint" style="margin-top:-6px">Le saint d'un deuxième prénom, de ta confirmation, de ta paroisse…</p>
+        <div class="saints" id="saintPick2"></div>
+        <p style="font-size:.98rem" id="saintInfo2"></p>
+        <details class="addlink" id="csForm2"><summary class="ui">+ Un autre deuxième saint patron</summary>
+          <div class="field" style="margin-top:12px">
+            <label for="cs2Name">Nom du saint</label><input type="text" id="cs2Name" placeholder="Saint Joseph, sainte Thérèse…">
+            <span class="lbl">Jour de sa fête (facultatif)</span>
+            <div class="row" style="gap:8px"><input type="text" id="cs2Day" inputmode="numeric" placeholder="Jour" style="max-width:90px" aria-label="Jour de la fête du deuxième saint"><select id="cs2Month" aria-label="Mois de la fête du deuxième saint"><option value="">Mois</option></select></div>
+            <label for="cs2Prayer">Prière de dévotion (facultatif)</label><textarea id="cs2Prayer" placeholder="Colle ou écris ici ta prière à ce saint. Sinon, l'app en propose une."></textarea>
+            <button class="btn" type="button" id="cs2Save" style="padding:9px 18px">Choisir ce deuxième saint</button>
+          </div>
+        </details>
       </div>
       <div class="panel" style="display:flex;flex-direction:column;gap:12px">
         <h2>Mes prières</h2>
@@ -1013,7 +1026,7 @@ const BADGES=[
 
 /* ---------- État ---------- */
 const KEY="manete-v1",OLD_KEY="coeur-a-coeur-v1";
-const blank=()=>({xp:0,totalMin:0,sessions:0,silences:0,verses:0,streak:0,bestStreak:0,lastDay:null,days:{},badges:{},intentions:[],morning:0,evening:0,dur:10,music:true,novenas:[],novenaCount:0,words:[],counts:{},saint:null,hidePoints:false,myLinks:[],myGraces:[],graceDays:{},customSaint:null,couplePrayer:"",fond:"nuit",calme:false,paused:null,graces:[],familyNames:"",familyRole:"mere",dictate:true,retreats:{},retreatCount:0,musicApp:"spotify",oraisonMin:10,showText:true,graceWeek:null,rem:null});
+const blank=()=>({xp:0,totalMin:0,sessions:0,silences:0,verses:0,streak:0,bestStreak:0,lastDay:null,days:{},badges:{},intentions:[],morning:0,evening:0,dur:10,music:true,novenas:[],novenaCount:0,words:[],counts:{},saint:null,saint2:null,customSaint2:null,hidePoints:false,myLinks:[],myGraces:[],graceDays:{},customSaint:null,couplePrayer:"",fond:"nuit",calme:false,paused:null,graces:[],familyNames:"",familyRole:"mere",dictate:true,retreats:{},retreatCount:0,musicApp:"spotify",oraisonMin:10,showText:true,graceWeek:null,rem:null});
 let S=blank();
 try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY);if(raw)S=Object.assign(blank(),JSON.parse(raw))}catch(e){}
 let saveWarned=false;
@@ -2205,9 +2218,10 @@ const SAINT_PRAYERS={
  ignace:"Saint Ignace, apprends-moi à chercher et à trouver Dieu en toutes choses. Obtiens-moi de discerner ce qui me rapproche de lui, et de tout faire pour sa plus grande gloire. Amen.",
  foucauld:"Saint Charles de Foucauld, frère universel, apprends-moi à crier l'Évangile par toute ma vie. Que je sache m'abandonner au Père, sans mesure, avec une infinie confiance. Amen."
 };
-function getSaint(){
- if(S.saint==="custom"&&S.customSaint&&S.customSaint.n){const c=S.customSaint;return{k:"custom",n:c.n,f:c.f||null,icon:"etoile",inv:`${c.n}, priez pour nous.`,bio:"Le saint patron que tu as choisi.",p:c.p||`${c.n}, toi qui as suivi le Christ jusqu'au bout, prie pour moi. Obtiens-moi la grâce d'aimer Dieu comme tu l'as aimé, et de marcher à ta suite, là où je suis. Amen.`}}
- const s=SAINTS.find(x=>x.k===S.saint);return s?Object.assign({p:SAINT_PRAYERS[s.k]},s):null}
+function saintOf(key,cs){
+ if(key==="custom"&&cs&&cs.n){const c=cs;return{k:"custom",n:c.n,f:c.f||null,icon:"etoile",inv:`${c.n}, priez pour nous.`,bio:"Le saint patron que tu as choisi.",p:c.p||`${c.n}, toi qui as suivi le Christ jusqu'au bout, prie pour moi. Obtiens-moi la grâce d'aimer Dieu comme tu l'as aimé, et de marcher à ta suite, là où je suis. Amen.`}}
+ const s=SAINTS.find(x=>x.k===key);return s?Object.assign({p:SAINT_PRAYERS[s.k]},s):null}
+function getSaint(n){return n===2?saintOf(S.saint2,S.customSaint2):saintOf(S.saint,S.customSaint)}
 const ANGE_DEI="Ange de Dieu, qui es mon gardien,\net à qui j'ai été confié par la bonté divine,\néclaire-moi, garde-moi,\ndirige-moi et gouverne-moi.\nAmen.";
 const COUPLE_PRAYERS={
  "Prière des époux":"Seigneur, tu nous as donnés l'un à l'autre.\nMerci pour notre amour, et pour le chemin déjà parcouru.\nGarde-nous unis dans la joie comme dans l'épreuve.\nApprends-nous à nous écouter, à nous pardonner,\net à nous choisir chaque jour.\nSois le troisième dans notre couple,\net fais de notre maison un lieu de paix.\nAmen.",
@@ -2215,10 +2229,10 @@ const COUPLE_PRAYERS={
  "L'hymne à la charité":"La charité est patiente, elle est bonne ;\nla charité n'est pas envieuse,\nla charité n'est point inconsidérée, elle ne s'enfle point d'orgueil ;\nelle ne fait rien d'inconvenant, elle ne cherche point son intérêt,\nelle ne s'irrite point, elle ne tient pas compte du mal ;\nelle ne prend pas plaisir à l'injustice,\nmais elle se réjouit de la vérité ;\nelle excuse tout, elle croit tout,\nelle espère tout, elle supporte tout.\nLa charité ne passera jamais.\n(1 Co 13,4-8)\n\nSeigneur, donne-nous de nous aimer ainsi."
 };
 Object.assign(FLOWS,{
- saint:()=>{const s=getSaint(),fi=feastInfo(s.f);return{eyebrow:"Mon saint patron",bonus:["Prière à mon saint patron",15],count:"saint",icon:s.icon,title:"Avec les saints, vers Jésus",text:"« Nous sommes environnés d'une si grande nuée de témoins. » (He 12,1)",
+ saint:()=>{const two=FL&&FL.set===2,s=getSaint(two?2:1),fi=feastInfo(s.f);return{eyebrow:two?"Mon deuxième saint patron":"Mon saint patron",bonus:["Prière à mon saint patron",15],count:"saint",icon:s.icon,title:"Avec les saints, vers Jésus",text:"« Nous sommes environnés d'une si grande nuée de témoins. » (He 12,1)",
   steps:[
-   {html:()=>`<p class="eyebrow">${fi.days===0?"C'est sa fête aujourd'hui !":"Mon saint patron"}</p><div class="icon">${iconWithArt(s.icon,saintArtList(s))}</div><h2>${esc(s.n)}</h2><p class="text">${esc(s.bio)}</p>${fi.label?`<p class="ref">Fête le ${fi.label}</p>`:""}<p class="text" style="color:var(--mute);font-size:1rem">On ne prie pas un saint à la place de Jésus : on lui demande de prier avec nous et pour nous, comme on le demande à un ami.</p>`},
-   {html:()=>`<p class="eyebrow">Prière de dévotion</p><div class="icon">${iconWithArt(s.icon,saintArtList(s))}</div><p class="prayer">${esc(s.p)}</p><p class="text" style="color:var(--mute);font-size:1rem">Confie-lui maintenant ton intention, en silence.</p><p class="prayer-label" style="font-size:1.1rem">${esc(s.inv)}</p><p class="prayer" style="text-align:center">${esc(GLORIA)}</p>`,btn:"Amen · Terminer"}
+   {html:()=>`<p class="eyebrow">${fi.days===0?"C'est sa fête aujourd'hui !":"Mon saint patron"}</p><div class="icon">${iconWithArt(s.icon,saintArtList(s,two))}</div><h2>${esc(s.n)}</h2><p class="text">${esc(s.bio)}</p>${fi.label?`<p class="ref">Fête le ${fi.label}</p>`:""}<p class="text" style="color:var(--mute);font-size:1rem">On ne prie pas un saint à la place de Jésus : on lui demande de prier avec nous et pour nous, comme on le demande à un ami.</p>`},
+   {html:()=>`<p class="eyebrow">Prière de dévotion</p><div class="icon">${iconWithArt(s.icon,saintArtList(s,two))}</div><p class="prayer">${esc(s.p)}</p><p class="text" style="color:var(--mute);font-size:1rem">Confie-lui maintenant ton intention, en silence.</p><p class="prayer-label" style="font-size:1.1rem">${esc(s.inv)}</p><p class="prayer" style="text-align:center">${esc(GLORIA)}</p>`,btn:"Amen · Terminer"}
   ]}},
  couple:()=>({eyebrow:"Prière du couple",bonus:["Prière en couple",25],count:"couple",icon:"coeur",title:"Que Dieu garde votre amour",text:"« Que l'homme ne sépare donc pas ce que Dieu a uni. » (Mt 19,6)",
   steps:[
@@ -2240,6 +2254,12 @@ function saveCustomSaint(){
  const d=parseInt($("#csDay").value,10),m=parseInt($("#csMonth").value,10);
  const f=(d>=1&&d<=31&&m>=1&&m<=12)?String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null;
  S.customSaint={n,f,p:$("#csPrayer").value.trim()};S.saint="custom";save();renderSettings();syncReminders();renderToday();toast(`${n} est ton saint patron`)}
+
+function saveCustomSaint2(){
+ const n=$("#cs2Name").value.trim();if(!n){toast("Écris le nom du saint");return}
+ const d=parseInt($("#cs2Day").value,10),m=parseInt($("#cs2Month").value,10);
+ const f=(d>=1&&d<=31&&m>=1&&m<=12)?String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0"):null;
+ S.customSaint2={n,f,p:$("#cs2Prayer").value.trim()};S.saint2="custom";save();renderSettings();syncReminders();renderToday();toast(`${n} est ton deuxième saint patron`)}
 
 /* ---------- Saint du jour (d'après le Martyrologe romain et le calendrier de France et de Belgique) ---------- */
 const SAINT_JOUR={};`01-03|Saint Nom de Jésus · sainte Geneviève
@@ -3250,14 +3270,14 @@ function renderToday(){
  $("#tileAngelus").textContent=L.season==="paques"?"2 min · Regina Caeli":"2 min · matin, midi et soir";
  const sc=$("#saintCard");
  if(mySaint){const fi=feastInfo(mySaint.f);
-  sc.innerHTML=`<div class="icon">${iconWithArt(mySaint.icon,saintArtList(mySaint))}</div><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="eyebrow">${feastDay?"C'est sa fête aujourd'hui !":"Mon saint patron"}</span><b style="font-family:var(--f-display);font-weight:500">${esc(mySaint.n)}</b><p style="font-size:.98rem;color:var(--mute)">${mySaint.bio}</p><p style="font-style:italic">${mySaint.inv}</p>${fi.label?`<span class="nov-status">Fête : ${fi.label}${fi.days?` · dans ${fi.days} jour${fi.days>1?"s":""}`:""}</span>`:""}<div><button class="btn ghost" style="padding:8px 16px" type="button" id="saintPray">Prier avec mon saint patron</button></div></div>`;$("#saintPray").onclick=()=>startFlow("saint");thumbify(sc)}
+  sc.innerHTML=`<div class="icon">${iconWithArt(mySaint.icon,saintArtList(mySaint))}</div><div style="min-width:0;display:flex;flex-direction:column;gap:6px"><span class="eyebrow">${feastDay?"C'est sa fête aujourd'hui !":"Mon saint patron"}</span><b style="font-family:var(--f-display);font-weight:500">${esc(mySaint.n)}</b><p style="font-size:.98rem;color:var(--mute)">${mySaint.bio}</p><p style="font-style:italic">${mySaint.inv}</p>${fi.label?`<span class="nov-status">Fête : ${fi.label}${fi.days?` · dans ${fi.days} jour${fi.days>1?"s":""}`:""}</span>`:""}<div><button class="btn ghost" style="padding:8px 16px" type="button" id="saintPray">Prier avec mon saint patron</button></div>${(()=>{const s2=getSaint(2);if(!s2)return "";const f2=feastInfo(s2.f);return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px;display:flex;flex-direction:column;gap:6px"><span class="eyebrow">${f2.days===0?"C'est sa fête aujourd'hui !":"Mon deuxième saint patron"}</span><b style="font-family:var(--f-display);font-weight:500">${esc(s2.n)}</b><p style="font-style:italic">${esc(s2.inv)}</p>${f2.label?`<span class="nov-status">Fête : ${f2.label}${f2.days?` · dans ${f2.days} jour${f2.days>1?"s":""}`:""}</span>`:""}<div><button class="btn ghost" style="padding:8px 16px" type="button" id="saintPray2">Prier avec ${esc(s2.n)}</button></div></div>`})()}</div>`;$("#saintPray").onclick=()=>startFlow("saint");{const p2=$("#saintPray2");if(p2)p2.onclick=()=>startFlow("saint",{set:2})}thumbify(sc)}
  else sc.innerHTML=`<div class="icon">${ICONS.etoile.svg()}</div><div style="min-width:0;display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Saint patron</span><p>Choisis ton saint patron, dans la liste ou celui que tu veux : une prière de dévotion, son invocation, et un rappel le jour de sa fête.</p><div><button class="btn ghost" style="padding:8px 16px" type="button" id="pickSaint">Choisir mon saint</button></div></div>`;
  const ps=$("#pickSaint");if(ps)ps.onclick=()=>show("settings");
 }
 
 /* ---------- Réglages & rappels ---------- */
 const REM_DEF={daily:{on:false,t:"07:30"},novena:{on:false,t:"20:30"},angelus:{on:false,t:"12:00",trois:false},examen:{on:false,t:"21:30"},saint:{on:true,t:"09:00"},angeMatin:{on:false,t:"07:00"},angeSoir:{on:false,t:"21:00"},misericorde:{on:false,t:"15:00"},chapelet:{on:false,t:"20:00"},confession:{on:false,t:"10:00",d:1}};
-const REM_LBL={daily:["Prière avec Jésus","Un rappel doux chaque jour"],novena:["Neuvaine en cours","Seulement s'il y a une neuvaine en cours"],angelus:["Angélus","À midi, ou matin, midi et soir"],examen:["Examen du soir","Relire la journée avant de dormir"],saint:["Fête de mon saint patron","Le matin de sa fête"],angeMatin:["Ange gardien, le matin","Lui confier la journée"],angeSoir:["Ange gardien, le soir","Lui confier la nuit"],misericorde:["Heure de la Miséricorde","À 15 h, le chapelet de la Miséricorde"],chapelet:["Chapelet ou rosaire","À l'heure que tu choisis"],confession:["Se confesser","Une fois par mois, le jour choisi"]};
+const REM_LBL={daily:["Prière avec Jésus","Un rappel doux chaque jour"],novena:["Neuvaine en cours","Seulement s'il y a une neuvaine en cours"],angelus:["Angélus","À midi, ou matin, midi et soir"],examen:["Examen du soir","Relire la journée avant de dormir"],saint:["Fête de mes saints patrons","Le matin de leur fête"],angeMatin:["Ange gardien, le matin","Lui confier la journée"],angeSoir:["Ange gardien, le soir","Lui confier la nuit"],misericorde:["Heure de la Miséricorde","À 15 h, le chapelet de la Miséricorde"],chapelet:["Chapelet ou rosaire","À l'heure que tu choisis"],confession:["Se confesser","Une fois par mois, le jour choisi"]};
 function LN(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications}catch(e){return null}}
 const TAILLES=[["petit","Petit",100],["normal","Normal",112],["grand","Grand",125],["tresgrand","Très grand",140]];
 function applyTaille(){const t=TAILLES.find(x=>x[0]===S.taille)||TAILLES[1];document.documentElement.style.fontSize=t[2]+"%"}
@@ -3286,6 +3306,9 @@ function renderSettings(){
  {const sd=$("#rd-confession");if(sd)sd.onchange=()=>{S.rem.confession.d=+sd.value||1;save();syncReminders()}}
  $("#saintPick").innerHTML=SAINTS.map(x=>`<button type="button" aria-pressed="${S.saint===x.k}" data-s="${x.k}">${ICONS[x.icon].svg()}<span>${x.n.replace(/^(Saint|Sainte) /,"").replace("La Vierge Marie","Vierge Marie")}</span></button>`).join("");
  $("#saintPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.saint=S.saint===b.dataset.s?null:b.dataset.s;save();renderSettings();syncReminders();renderToday()});
+ $("#saintPick2").innerHTML=SAINTS.map(x=>`<button type="button" aria-pressed="${S.saint2===x.k}" data-s="${x.k}">${ICONS[x.icon].svg()}<span>${x.n.replace(/^(Saint|Sainte) /,"").replace("La Vierge Marie","Vierge Marie")}</span></button>`).join("");
+ $("#saintPick2").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(b.dataset.s===S.saint&&S.saint2!==b.dataset.s){toast("C'est déjà ton premier saint patron");return}S.saint2=S.saint2===b.dataset.s?null:b.dataset.s;save();renderSettings();syncReminders();renderToday()});
+ {const m2=getSaint(2);$("#saintInfo2").innerHTML=m2?`<b style="font-family:var(--f-display);font-weight:500;color:var(--gold)">${esc(m2.n)}</b>${m2.f?` · fête le ${feastInfo(m2.f).label}`:""}`:"";}
  const ms=getSaint();$("#saintInfo").innerHTML=ms?`<b style="font-family:var(--f-display);font-weight:500;color:var(--gold)">${esc(ms.n)}</b>${ms.f?` · fête le ${feastInfo(ms.f).label}`:""}<br><span style="color:var(--mute)">${ms.bio}</span>`:"Aucun saint choisi pour l'instant.";
  $("#hidePts").setAttribute("aria-checked",!!S.hidePoints);$("#buddySw").setAttribute("aria-checked",S.buddy!==false);$("#dictSw").setAttribute("aria-checked",S.dictate!==false);renderArtCredits();renderMySaintArt();renderLockRow();renderFetesList();$("#vibSw").setAttribute("aria-checked",S.vib!==false);
  $("#musPick").innerHTML=`<button type="button" aria-pressed="${!S.music}" data-mus="">Aucune (silence)</button>`+MUSIQUES.map(([k,n])=>`<button type="button" aria-pressed="${!!S.music&&(S.musique||"douceur")===k}" data-mus="${k}">${n}</button>`).join("");
@@ -3295,6 +3318,8 @@ function renderSettings(){
  $("#sonPick").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.son=b.dataset.son;save();renderSettings();bell();setTimeout(()=>{if(!A.on&&A.ctx){const t=A.ctx.currentTime;A.master.gain.setValueAtTime(A.master.gain.value,t);A.master.gain.linearRampToValueAtTime(0,t+2)}},7000)});
  $("#calmeSw").setAttribute("aria-checked",!!S.calme);renderTilePick();renderPrVoix();renderProfil("profilPick");if(!PREC.rec)renderMesPrieres();
  const cm=$("#csMonth");if(cm.options.length<2)MOIS.forEach((m,i)=>cm.add(new Option(m,i+1)));
+ {const c2=$("#cs2Month");if(c2.options.length<2)MOIS.forEach((m,i)=>c2.add(new Option(m,i+1)));
+  if(S.customSaint2&&!$("#cs2Name").value){$("#cs2Name").value=S.customSaint2.n||"";$("#cs2Prayer").value=S.customSaint2.p||"";if(S.customSaint2.f){const [mm,dd]=S.customSaint2.f.split("-").map(Number);$("#cs2Day").value=dd;c2.value=mm}}}
  if(S.customSaint&&!$("#csName").value){$("#csName").value=S.customSaint.n||"";$("#csPrayer").value=S.customSaint.p||"";if(S.customSaint.f){const [mm,dd]=S.customSaint.f.split("-").map(Number);$("#csDay").value=dd;cm.value=mm}}
  if(!LN())$("#notifNote").textContent="Les rappels s'activent dans l'application installée sur le téléphone. Ici, tes choix sont enregistrés.";
 }
@@ -3314,6 +3339,7 @@ async function syncReminders(){
   if(R.angeMatin.on)at(6,R.angeMatin.t,"Ange de Dieu","Confie ta journée à ton ange gardien.");
   if(R.angeSoir.on)at(7,R.angeSoir.t,"Ange de Dieu","Confie ta nuit à ton ange gardien.");
   const ms=getSaint();if(R.saint.on&&ms&&ms.f){const [mo,da]=ms.f.split("-").map(Number);at(5,"09:00",`Fête de ${ms.n}`,ms.inv,{month:mo,day:da})}
+  {const m2=getSaint(2);if(R.saint.on&&m2&&m2.f){const [mo,da]=m2.f.split("-").map(Number);at(13,"09:00",`Fête de ${m2.n}`,m2.inv,{month:mo,day:da})}}
   const sz=S.snooze;if(sz&&sz.at>Date.now()+5000)list.push({id:90+sz.k,title:sz.title,body:sz.body,schedule:{at:new Date(sz.at),allowWhileIdle:true},isExactNotification:false,actionTypeId:"PRAY",extra:{kind:sz.k}});else if(sz){S.snooze=null;save()}
   (S.fetes||[]).slice(0,40).forEach((f,i)=>{const [mo,da]=f.f.split("-").map(Number);at(400+i,"09:00",`Bonne fête à ${f.nom}`,`${f.saint?`Aujourd'hui : ${f.saint}. `:""}Pense à lui souhaiter sa fête, et à prier pour ${f.nom}.`,{month:mo,day:da})});
   if(!list.length){if(note)note.textContent="Aucun rappel actif.";return}
@@ -3326,7 +3352,7 @@ async function syncReminders(){
 function initNative(){const ln=LN();if(!ln)return;try{ln.addListener("localNotificationActionPerformed",e=>{const nt=e&&e.notification||{},k=(nt.extra&&nt.extra.kind)||nt.id;
   if(e&&e.actionId==="later"){S.snooze={k,at:Date.now()+3600e3,title:nt.title||"Manete",body:nt.body||"C'est le moment de prier."};save();syncReminders();toast("Rappel dans 1 heure");setTimeout(()=>{try{plug("App").minimizeApp()}catch(e){}},900);return}
   if(S.snooze&&S.snooze.k===k){S.snooze=null;save()}
-  if(k===1||k>=400){if(!SS&&!FL&&!NS){show("pray");window.scrollTo(0,0)}}else if(k===6||k===7)startFlow("anges");else if(k===5&&getSaint())startFlow("saint");else if(k===3||k===11||k===12)startFlow("angelus");else if(k===4)startFlow("examen");else if(k===2)show("novena");else if(k===8)startFlow("misericorde");else if(k===9)startFlow("chapelet");else if(k===10)startFlow("confession")})}catch(e){}syncReminders()}
+  if(k===1||k>=400){if(!SS&&!FL&&!NS){show("pray");window.scrollTo(0,0)}}else if(k===6||k===7)startFlow("anges");else if(k===5&&getSaint())startFlow("saint");else if(k===13&&getSaint(2))startFlow("saint",{set:2});else if(k===3||k===11||k===12)startFlow("angelus");else if(k===4)startFlow("examen");else if(k===2)show("novena");else if(k===8)startFlow("misericorde");else if(k===9)startFlow("chapelet");else if(k===10)startFlow("confession")})}catch(e){}syncReminders()}
 
 /* ---------- Partage & sauvegarde ---------- */
 /* Passer APP_LIVE à true une fois la fiche Google Play en ligne : le lien est alors ajouté aux partages. */
@@ -3459,7 +3485,7 @@ $("#tbPrev").onclick=()=>{const n=graceList(TB.cat).length;if(n){TB.i=(TB.i-1+n)
 $("#tbNext").onclick=()=>{const n=graceList(TB.cat).length;if(n){TB.i=(TB.i+1)%n;renderTable()}};
 $("#tbRand").onclick=()=>{const n=graceList(TB.cat).length;if(n>1){let k;do{k=Math.floor(Math.random()*n)}while(k===TB.i);TB.i=k;renderTable()}};
 $("#gfAdd").onclick=addGrace;
-$("#csSave").onclick=saveCustomSaint;
+$("#csSave").onclick=saveCustomSaint;$("#cs2Save").onclick=saveCustomSaint2;
 $("#shareVerseBtn").onclick=()=>curVerse&&shareVerse(curVerse);
 $("#sbClose").onclick=()=>$("#shareBox").hidden=true;
 $("#sbCopy").onclick=()=>{const t=$("#sbText");try{navigator.clipboard.writeText(t.value).then(()=>{toast("Copié");$("#shareBox").hidden=true}).catch(()=>{t.focus();t.select();toast("Sélectionne le texte puis copie-le")})}catch(e){t.focus();t.select();toast("Sélectionne le texte puis copie-le")}};
@@ -3564,7 +3590,7 @@ function injectMyArt(){const M=S.myArt;if(!M)return;const put=(k,src)=>{if(src)O
  put("mon-saint",M.saint);Object.entries(M.nov||{}).forEach(([id,src])=>put("mine-nov-"+id,src))}
 function readImage(file){return new Promise((res,rej)=>{if(!file||!/^image\//.test(file.type)){rej(new Error("type"));return}const fr=new FileReader();fr.onerror=()=>rej(fr.error);fr.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("img"));im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.8))};im.src=fr.result};fr.readAsDataURL(file)})}
 function pickImage(cb){const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>readImage(i.files[0]).then(cb).catch(()=>toast("Cette image n'a pas pu être lue."));i.click()}
-function saintArtList(s){const t=S.myArt&&S.myArt.saintTab;return [S.myArt&&S.myArt.saint?"mon-saint":null,t&&ART[t]?t:null,s&&SAINT_ART[s.k]].filter(Boolean).join("|")||null}
+function saintArtList(s,two){if(two)return (s&&SAINT_ART[s.k])||null;const t=S.myArt&&S.myArt.saintTab;return [S.myArt&&S.myArt.saint?"mon-saint":null,t&&ART[t]?t:null,s&&SAINT_ART[s.k]].filter(Boolean).join("|")||null}
 function myArtArea(key,src,label){return `<div class="myart">${src?`<img src="${src}" alt="Mon image pour ${esc(label)}">`:""}<div class="row wrap" style="gap:8px"><button class="btn ghost" type="button" data-myart="${key}" style="padding:8px 14px">${src?"Changer l'image":"Ajouter ma propre image"}</button>${src?`<button class="small-link" type="button" data-myart-del="${key}">Retirer</button>`:""}</div></div>`}
 let MSA_OPEN=false;
 function setSaintTableau(id){const m=myArtStore();m.saintTab=id;m.saint=null;delete ART["mon-saint"];save();MSA_OPEN=false;renderSettings();renderToday();toast(`« ${ART[id].title} » orne maintenant ton saint patron`)}
