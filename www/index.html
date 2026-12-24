@@ -30,11 +30,16 @@
 :root[data-fond="marial"]{--lapis:#1d4582;--lapis-2:#1a3d76;--lapis-3:#3466ad;--panel:rgba(29,69,130,.55);--nav:rgba(22,54,104,.95);--mute:#dcd9c8}
 :root[data-fond="encre"]{--lapis:#14130f;--lapis-2:#201e18;--lapis-3:#353126;--panel:rgba(20,19,15,.6);--nav:rgba(14,13,10,.94)}
 :root[data-fond="parchemin"]{color-scheme:light;--lapis:#f1e7d0;--lapis-2:#faf4e6;--lapis-3:#fffaf0;--gold:#86621c;--gold-soft:#a67c2c;--parchment:#2b2415;--mute:#6a6049;--vermilion:#a63a22;--edge:var(--gold);--panel:rgba(255,252,243,.62);--nav:rgba(241,231,208,.96)}
-:root[data-fond="parchemin"] .btn[style*="--tone"],:root[data-fond="parchemin"] .session.nov .btn{color:#2b2415}
+:root[data-fond="ciel"]{color-scheme:light;--lapis:#dbe8f6;--lapis-2:#eaf2fb;--lapis-3:#f6faff;--gold:#1d4f8c;--gold-soft:#2f63a6;--parchment:#14233a;--mute:#465a74;--vermilion:#a63a22;--edge:var(--gold);--panel:rgba(255,255,255,.62);--nav:rgba(219,232,246,.96)}
+:root[data-fond="lavande"]{color-scheme:light;--lapis:#e7e1f3;--lapis-2:#f2eefa;--lapis-3:#fbf9ff;--gold:#5b3a8e;--gold-soft:#7352a8;--parchment:#231a36;--mute:#574c6c;--vermilion:#a63a22;--edge:var(--gold);--panel:rgba(255,255,255,.62);--nav:rgba(231,225,243,.96)}
+:root[data-fond="sauge"]{color-scheme:light;--lapis:#e0eadc;--lapis-2:#eef4eb;--lapis-3:#f9fbf7;--gold:#35612e;--gold-soft:#4a7a41;--parchment:#1b2918;--mute:#4a5945;--vermilion:#a63a22;--edge:var(--gold);--panel:rgba(255,255,255,.62);--nav:rgba(224,234,220,.96)}
+:root[data-fond="rose"]{color-scheme:light;--lapis:#f3e2e2;--lapis-2:#f9eeed;--lapis-3:#fffafa;--gold:#8a3346;--gold-soft:#a3475a;--parchment:#2e181d;--mute:#664b51;--vermilion:#9a3a22;--edge:var(--gold);--panel:rgba(255,255,255,.62);--nav:rgba(243,226,226,.96)}
+
+:root[data-clair] .btn[style*="--tone"],:root[data-clair] .session.nov .btn{color:#2b2415}
 [style*="--tone"]{--ink:var(--tone)}
-:root[data-fond="parchemin"] [style*="--tone"]{--ink:color-mix(in srgb,var(--tone) 42%,#1d1707)}
-:root[data-fond="parchemin"] .tones button[aria-pressed="true"]{color:var(--parchment);border-color:var(--parchment)}
-:root[data-fond="parchemin"] :is(.candles,.nov-candles){filter:brightness(.7) saturate(1.4)}
+:root[data-clair] [style*="--tone"]{--ink:color-mix(in srgb,var(--tone) 42%,#1d1707)}
+:root[data-clair] .tones button[aria-pressed="true"]{color:var(--parchment);border-color:var(--parchment)}
+:root[data-clair] :is(.candles,.nov-candles){filter:brightness(.7) saturate(1.4)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -684,7 +689,7 @@ details.autres p{margin:4px 0 2px;font-size:.92rem;color:var(--parchment)}
         <div class="fonds" id="fondPick"></div>
         <span class="eyebrow">Fonds de fête</span>
         <div class="fonds" id="fetePick"></div>
-        <div class="setrow"><div class="lab"><b>Suivre les fêtes</b><small>Avent, Noël, Carême, Pâques, Pentecôte, fêtes de Marie, Toussaint : le fond change tout seul (sauf en parchemin clair)</small></div><button class="switch" role="switch" type="button" id="feteSw" aria-checked="true" aria-label="Suivre les fêtes"></button></div>
+        <div class="setrow"><div class="lab"><b>Suivre les fêtes</b><small>Avent, Noël, Carême, Pâques, Pentecôte, fêtes de Marie, Toussaint : le fond change tout seul (sauf avec un fond clair)</small></div><button class="switch" role="switch" type="button" id="feteSw" aria-checked="true" aria-label="Suivre les fêtes"></button></div>
         <div class="setrow"><div class="lab"><b>Réduire les animations</b><small>Flammes fixes, pas de fondus ni de cercle qui respire</small></div><button class="switch" role="switch" type="button" id="calmeSw" aria-checked="false" aria-label="Réduire les animations"></button></div>
       </div>
       <div class="panel" style="display:flex;flex-direction:column;gap:12px">
@@ -3277,15 +3282,16 @@ const REM_LBL={daily:["Prière avec Jésus","Un rappel doux chaque jour"],novena
 function LN(){try{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications}catch(e){return null}}
 const TAILLES=[["petit","Petit",100],["normal","Normal",112],["grand","Grand",125],["tresgrand","Très grand",140]];
 function applyTaille(){const t=TAILLES.find(x=>x[0]===S.taille)||TAILLES[1];document.documentElement.style.fontSize=t[2]+"%"}
-const FONDS=[["nuit","Bleu nuit","#0e1a36"],["bordeaux","Bordeaux","#2b0f19"],["foret","Forêt","#0e2a22"],["prune","Prune","#221433"],["canard","Bleu canard","#0a2a35"],["chartres","Bleu de Chartres","#12317a"],["marial","Bleu marial","#1d4582"],["encre","Encre","#14130f"],["parchemin","Parchemin (clair)","#f1e7d0"]];
+const FONDS=[["nuit","Bleu nuit","#0e1a36"],["bordeaux","Bordeaux","#2b0f19"],["foret","Forêt","#0e2a22"],["prune","Prune","#221433"],["canard","Bleu canard","#0a2a35"],["chartres","Bleu de Chartres","#12317a"],["marial","Bleu marial","#1d4582"],["encre","Encre","#14130f"],["parchemin","Parchemin (clair)","#f1e7d0"],["ciel","Bleu ciel (clair)","#dbe8f6"],["lavande","Lavande (clair)","#e7e1f3"],["sauge","Vert sauge (clair)","#e0eadc"],["rose","Rose poudré (clair)","#f3e2e2"]];
+const CLAIRS=["parchemin","ciel","lavande","sauge","rose"];
 function applyCalme(){if(S.calme)document.documentElement.setAttribute("data-calme","");else document.documentElement.removeAttribute("data-calme")}
-function pickFond(k){const a=S.fetesAuto!==false&&k!=="parchemin"?feteNow():null;S.fond=k;
+function pickFond(k){const a=S.fetesAuto!==false&&!CLAIRS.includes(k)?feteNow():null;S.fond=k;
  if(a&&a!==k){S.fetesAuto=false;toast("Fond choisi. « Suivre les fêtes » est désactivé : tu peux le réactiver juste en dessous.")}
  save();applyFond();renderSettings()}
-function applyFond(){applyCalme();applyTaille();const R=document.documentElement,auto=S.fetesAuto!==false&&S.fond!=="parchemin"?feteNow():null;
+function applyFond(){applyCalme();applyTaille();const R=document.documentElement,auto=S.fetesAuto!==false&&!CLAIRS.includes(S.fond)?feteNow():null;
  let f=auto||([...FONDS,...FETES].some(x=>x[0]===S.fond)?S.fond:"nuit");const fete=FETES.some(x=>x[0]===f)?f:null;
  const base=f==="paques"?"parchemin":f;
- if(base==="nuit")R.removeAttribute("data-fond");else R.setAttribute("data-fond",base);
+ if(base==="nuit")R.removeAttribute("data-fond");else R.setAttribute("data-fond",base);if(CLAIRS.includes(base))R.setAttribute("data-clair","");else R.removeAttribute("data-clair");
  if(fete)R.setAttribute("data-fete",fete);else R.removeAttribute("data-fete");syncBars()}
 function renderSettings(){
  $("#fondPick").innerHTML=FONDS.map(([k,n,c])=>`<button type="button" aria-pressed="${(S.fond||"nuit")===k}" data-f="${k}" style="--c:${c}"><i></i>${n}</button>`).join("");
@@ -3705,7 +3711,7 @@ function sonOrgue(t,out){const lp=A.ctx.createBiquadFilter();lp.type="lowpass";l
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.18);g.gain.setValueAtTime(vol,t+2.2);g.gain.linearRampToValueAtTime(.0001,t+4.6);o.connect(g);g.connect(lp);o.start(t);o.stop(t+4.8)}))}
 
 /* ---------- Android : barres système, écran allumé, widget, carte à partager ---------- */
-function syncBars(){if(!nativeApp())return;const light=document.documentElement.getAttribute("data-fond")==="parchemin",style=light?"LIGHT":"DARK";
+function syncBars(){if(!nativeApp())return;const light=document.documentElement.hasAttribute("data-clair"),style=light?"LIGHT":"DARK";
  try{const B=plug("SystemBars");if(B&&B.setStyle)B.setStyle({style})}catch(e){}
  try{const cs=getComputedStyle(document.documentElement),hex=v=>{v=v.trim();const m=v.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/);return m?"#"+[1,2,3].map(i=>(+m[i]).toString(16).padStart(2,"0")).join(""):v};
   const P=plug("Bars");if(P&&P.setColor)P.setColor({color:hex(cs.getPropertyValue("--lapis")),nav:hex(cs.getPropertyValue("--nav")),light})}catch(e){}
